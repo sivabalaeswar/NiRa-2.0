@@ -27,7 +27,7 @@ See [SOURCE_AUDIT.md](SOURCE_AUDIT.md) for inspected commits, findings, license 
 - [ ] Define local/cloud routing policy
 
 ## Phase 3 — Incremental integration
-- [ ] Verify upstream Your Friend Gradle build, unit tests and lint before adopting it
+- [x] Verify upstream Your Friend Gradle build, unit tests and lint for inspected commit (CI run 43821404869 succeeded)
 - [ ] Build the smallest runnable NiRa Android shell on a dedicated branch
 - [ ] Integrate NiRa identity and prompt assembly
 - [ ] Integrate memory behind a tested interface
