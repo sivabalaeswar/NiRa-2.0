@@ -13,18 +13,20 @@
 - [x] Review available licenses and notices; flag undeclared-license repositories
 - [x] Map candidate UI, avatar, animation, memory, tool and voice modules
 - [ ] Match the user's installed Your Friend APK to an exact source revision
-- [ ] Read actual Termux server source and document service contracts without modifying services
-- [ ] Write acceptance tests for the preserved user experience
+- [ ] Read actual Termux server source and verify service contracts without modifying services
+- [x] Draft acceptance matrix for the preserved user experience (execution pending)
 
 See [SOURCE_AUDIT.md](SOURCE_AUDIT.md) for inspected commits, findings, license boundaries and risks.
 
 ## Phase 2 — Architecture and contracts
-- [ ] Define Android app module boundaries
-- [ ] Define core conversation and provider interfaces
-- [ ] Define memory schema, provenance and deletion flow
-- [ ] Define tool permission and approval model
-- [ ] Define voice interfaces and lifecycle
-- [ ] Define local/cloud routing policy
+- [x] Draft Android app/module ownership boundaries
+- [x] Draft core conversation and provider interfaces
+- [x] Draft memory schema, provenance and deletion flow
+- [x] Draft tool permission and approval model
+- [x] Draft voice interfaces and lifecycle
+- [ ] Define and test local/cloud routing policy
+
+See [MODULE_CONTRACTS.md](MODULE_CONTRACTS.md), [TERMUX_SERVICE_CONTRACT.md](TERMUX_SERVICE_CONTRACT.md) and [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md). These are design/test-plan drafts, not evidence of implementation or passed tests.
 
 ## Phase 3 — Incremental integration
 - [x] Verify upstream Your Friend Gradle build, unit tests and lint for inspected commit (CI run 43821404869 succeeded)
