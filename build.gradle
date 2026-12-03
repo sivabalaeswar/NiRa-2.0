@@ -1,0 +1,8 @@
+plugins {
+    id 'java-library' apply false
+}
+
+allprojects {
+    group = 'com.nira'
+    version = '2.0.0-dev'
+}
