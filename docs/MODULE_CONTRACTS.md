@@ -63,7 +63,7 @@ Invariant: push-to-talk is the default. Wake-word activation is opt-in and must 
 
 Every tool has a typed schema, capability requirement, risk class, user-facing description and timeout. Every invocation passes schema validation, capability check, risk classification, approval when non-read-only, Android system consent where required, redacted audit logging and cancellation handling.
 
-No prompt, model output, imported skill or remote service can grant permission. No unrestricted NEVER_ASK policy in the first release.
+No prompt, model output, imported skill or remote service can grant permission. No unrestricted NEVER_ASK policy in the first release. **Important upstream gap:** the inspected Your Friend `ApprovalPolicy` currently defines `NEVER_ASK`, and its `CONFIRM` mode allows LOW-risk calls without prompting. NiRa must not inherit those defaults unchanged. Implement a NiRa policy wrapper/override that requires approval for every non-read-only operation, blocks unrestricted mode, and has tests proving both behaviors.
 
 ### AuditSink
 
@@ -77,8 +77,8 @@ Must not store API keys, authentication tokens, full private message bodies or u
 |---|---|---|
 | ConversationEngine | AgentLoop, AgentHost, AgentRuntime | Retain tested loop; wrap behind NiRa-owned facade |
 | Provider | LlmClient and provider configuration | Normalize privacy/capability metadata before routing |
-| PersonalityProfile | PromptAssembler + character persona | Keep identity separate from visual character |
-| MemoryRepository | MemoryStore, SqlMemoryStore, MemoryRanker | Add NiRa taxonomy/provenance through adapter/migration tests |
+| PersonalityProfile | PromptAssembler + CharacterSpec persona fields | Add a NiRa identity adapter; CharacterSpec also contains rig/animation fields, so do not make it the canonical identity model |
+| MemoryRepository | MemoryStore, SqlMemoryStore, MemoryRanker | Existing MemoryEntry lacks explicit confidence, validation state and TEMPORARY/PERMANENT/ARCHIVE taxonomy; add via versioned migration/adapter tests |
 | VoiceInput/Output | existing voice services and SpeechController | Preserve UI controls; verify lifecycle and wake-word opt-in |
 | ToolPolicy | ToolRegistry, ToolExecutor, ApprovalPolicy, ApprovalCenter | Enforce outside prompt text; audit every action |
 | AuditSink | existing AuditLog | Verify redaction before reuse |
