@@ -28,14 +28,14 @@ See [SOURCE_AUDIT.md](SOURCE_AUDIT.md) for inspected commits, findings, license 
 - [x] Draft voice interfaces and lifecycle
 - [ ] Define and test local/cloud routing policy
 
-See [MODULE_CONTRACTS.md](MODULE_CONTRACTS.md), [TERMUX_SERVICE_CONTRACT.md](TERMUX_SERVICE_CONTRACT.md) and [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md). These are design/test-plan drafts, not evidence of implementation or passed tests.
+See [MODULE_CONTRACTS.md](MODULE_CONTRACTS.md), [TERMUX_SERVICE_CONTRACT.md](TERMUX_SERVICE_CONTRACT.md), [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md) and [PROVIDER_CREDENTIAL_STORAGE.md](PROVIDER_CREDENTIAL_STORAGE.md). These are design/test-plan drafts, not evidence of implementation or passed tests.
 
 ## Phase 3 — Incremental integration
 - [x] Verify upstream Your Friend Gradle build, unit tests and lint for inspected commit (CI run 43821404869 succeeded)
 - [x] Create a dedicated NiRa Android application module and initial native UI shell on `nira/independent-app-foundation` (build verification pending)
 - [x] Add initial OpenAI-compatible provider adapter with HTTPS/loopback restrictions (not yet wired to UI; runtime/device test pending)
 - [x] Add provider endpoint validation tests and CI test step
-- [ ] Add secure provider credential storage and provider setup UI
+- [x] Add Android Keystore-backed provider credential storage and NiRa provider setup UI (device verification pending)
 - [ ] Wire composer to conversation engine on a background executor
 - [ ] Integrate NiRa identity and prompt assembly
 - [ ] Integrate memory behind a tested interface
