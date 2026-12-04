@@ -88,8 +88,7 @@ public final class ProviderSettingsActivity extends Activity {
         input.setSingleLine(true);
         input.setTextSize(15);
         input.setPadding(dp(12), dp(10), dp(12), dp(10));
-        ((LinearLayout) ((ScrollView) getWindow().getDecorView().findViewById(android.R.id.content)).getChildAt(0)).addView(input,
-                new LinearLayout.LayoutParams(-1, dp(50)));
+        content.addView(input, new LinearLayout.LayoutParams(-1, dp(50)));
         input.setHint(hint);
         return input;
     }
