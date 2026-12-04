@@ -39,7 +39,7 @@ import com.nira.app.security.ProviderSecretStore;
 import com.nira.app.memory.LocalMemoryStore;
 import com.nira.app.character.CharacterAnimator;
 import com.nira.app.character.CharacterSpec;
-import com.nira.app.character.CharacterView;
+import com.nira.app.character.FilamentAvatarView;
 
 /** Independent NiRa chat UI connected to NiRa's provider-neutral conversation engine. */
 public final class MainActivity extends Activity {
@@ -64,7 +64,7 @@ public final class MainActivity extends Activity {
     private ScrollView messageScroll;
     private EditText composer;
     private Button sendButton;
-    private CharacterView characterView;
+    private FilamentAvatarView characterView;
     private PopupWindow sidebar;
     private CancellationSignal activeCancellation;
     private boolean requestRunning;
@@ -130,7 +130,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(-1, dp(226));
         heroParams.setMargins(dp(12), dp(12), dp(12), dp(8));
 
-        characterView = new CharacterView(this);
+        characterView = new FilamentAvatarView(this);
         characterView.setOutfit(CharacterSpec.Outfit.CASUAL);
         hero.addView(characterView, new LinearLayout.LayoutParams(dp(130), dp(218)));
 
