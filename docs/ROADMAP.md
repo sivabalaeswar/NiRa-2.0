@@ -30,7 +30,7 @@ See [MODULE_CONTRACTS.md](MODULE_CONTRACTS.md), [TERMUX_SERVICE_CONTRACT.md](TER
 
 ## Phase 3 — Incremental integration
 - [x] Verify upstream Your Friend Gradle build, unit tests and lint for inspected commit (CI run 43821404869 succeeded)
-- [ ] Build the smallest runnable NiRa Android shell on a dedicated branch
+- [x] Create a dedicated NiRa Android application module and initial native UI shell on `nira/independent-app-foundation` (build verification pending)
 - [ ] Integrate NiRa identity and prompt assembly
 - [ ] Integrate memory behind a tested interface
 - [ ] Integrate voice without changing the baseline UI
