@@ -1,6 +1,7 @@
 package com.nira.app;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -73,6 +74,13 @@ public final class MainActivity extends Activity {
         titles.addView(name);
         titles.addView(status);
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
+
+        Button settings = new Button(this);
+        settings.setText("Settings");
+        settings.setAllCaps(false);
+        settings.setTextSize(12);
+        header.addView(settings, new LinearLayout.LayoutParams(-2, dp(44)));
+        settings.setOnClickListener(v -> startActivity(new Intent(this, ProviderSettingsActivity.class)));
         root.addView(header);
 
         View line = new View(this);
@@ -91,7 +99,7 @@ public final class MainActivity extends Activity {
         introParams.topMargin = dp(8);
         messages.addView(intro, introParams);
 
-        TextView note = text("The independent NiRa app shell is ready. AI provider and conversation engine integration are the next step.", 14, INK, false);
+        TextView note = text("Set up your AI provider from Settings. Chat connection is the next step.", 14, INK, false);
         note.setPadding(dp(16), dp(14), dp(16), dp(14));
         GradientDrawable noteBg = new GradientDrawable();
         noteBg.setColor(SURFACE);
