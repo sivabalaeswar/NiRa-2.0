@@ -86,7 +86,7 @@ Must not store API keys, authentication tokens, full private message bodies or u
 ## Compatibility rules
 
 - Do not rename or replace upstream classes until adapter tests exist.
-- Keep Your Friend's current avatar, screens and animations as the baseline.
+- NiRa owns its UI, UX, branding and character identity. Do not copy upstream screens or character artwork; review reusable rendering mechanics separately.
 - Preserve upstream Apache-2.0 LICENSE and NOTICE attribution where applicable.
 - AaNira and Aadhini-AI have no root license declaration in the inspected repository metadata; treat their code as internal reference until licensing is resolved.
 - Do not assume Termux endpoint schemas from port numbers or historical health output.

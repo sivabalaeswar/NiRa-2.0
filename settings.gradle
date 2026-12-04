@@ -6,5 +6,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "NiRa-2.0"
-include(":core", ":app")
-project(":app").projectDir = file("app/your-friend/app")
+include(":core", ":nira-app")
+project(":nira-app").projectDir = file("nira-app")

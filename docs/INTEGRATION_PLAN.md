@@ -4,19 +4,13 @@ Status: planning baseline, 2026-12-04. This plan is based on the read-only sourc
 
 ## Guiding choice
 
-Do not merge all repositories or copy every feature. Use Your Friend as the candidate Android shell/core after build and installed-APK verification. Use Aadhini-AI as the product architecture reference. Use AaNira as a bridge and user-visible memory reference. Keep NiRa-Android's Freya avatar and Tamil speech prototype as optional legacy assets/adapters.
+Do not merge all repositories or copy every feature. Build a NiRa-owned Android application and UI. Audit Your Friend as a candidate source of selectively reusable engineering components after build and source verification; do not inherit its screens, branding or character identities. Use Aadhini-AI as the product architecture reference. Use AaNira as a bridge and user-visible memory reference. Keep NiRa-Android's Freya avatar and Tamil speech prototype as optional legacy assets/adapters.
 
-## Protected experience baseline
+## Independent NiRa experience
 
-Before code integration, record screenshots and behavior of the currently installed Your Friend APK:
+NiRa owns its UI, UX, navigation, app name, package identity, visual language, onboarding and user-facing wording. The Your Friend UI is not a protected product baseline and must not be copied or merely relabelled.
 
-- Main screen layout, chat composer, navigation, settings and onboarding
-- Existing avatar identity, idle animations, expressions, lip sync and floating companion
-- Voice input/output and hands-free controls
-- Chat streaming, history, memory screen and tool approval UI
-- Provider configuration and permission dashboard
-
-No integration task may silently remove or replace these. Any visual change must be isolated and compared against the baseline.
+Audit upstream behavior and component boundaries to understand how its chat, provider, memory, voice, character and approval systems work. Reuse only implementation components that are technically separable, license-compatible and covered by NiRa tests. Build NiRa screens independently. Upstream Aiko/Haru characters and branding are not inherited by default; evaluate reusable rendering/animation mechanics separately from artwork and character identity.
 
 ## Module ownership
 
@@ -49,7 +43,7 @@ No old memory database is migrated automatically until schema and export/import 
 - Support Tamil, Tanglish and English.
 - Preserve conversational continuity and mode state without pretending to have a human inner life.
 - Keep normal, work, task, emotional and guardian modes as proposed modes; define exact behavior and boundaries before enabling them.
-- The existing Your Friend character and animation implementation remain the default visual baseline. Freya remains optional until a deliberate selection.
+- NiRa's avatar and animation identity will be a separate product decision. Upstream rendering mechanics may be evaluated independently from upstream characters, artwork and branding; do not silently import Aiko/Haru or Freya as NiRa's identity.
 
 ## Tool permission contract
 
@@ -76,7 +70,7 @@ The model, prompt, web page, imported file or skill cannot grant permissions or 
 
 The first runnable NiRa 2.0 build is not considered ready until it can:
 
-- launch with the protected Your Friend baseline UI;
+- launch the independent NiRa Android UI with NiRa-owned branding and package identity;
 - show NiRa identity and greet in the user's selected language;
 - send a normal text turn through a configured provider;
 - render the response without breaking streaming/chat history;
@@ -100,12 +94,12 @@ The first runnable NiRa 2.0 build is not considered ready until it can:
 - Document the service API contract from the actual Termux source.
 
 ### C. Incremental integration
-- Create a NiRa-owned branch and preserve the upstream baseline.
+- Create a NiRa-owned Android app module and development branch; keep the upstream source pinned and untouched.
 - Add identity/personality as a separate module.
 - Add memory adapter only after schema tests.
 - Add local Termux adapter only after endpoint contract verification.
 - Add Tamil voice behavior behind existing voice interfaces.
-- Preserve avatar and animation components; change only the identity data and response-state wiring.
+- Design NiRa's own screens and identity; selectively reuse non-visual engine/rendering components only after source and license review.
 
 ## Explicit non-goals for the first build
 
