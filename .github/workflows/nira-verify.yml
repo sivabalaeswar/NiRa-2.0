@@ -37,6 +37,9 @@ jobs:
       - name: Run NiRa core unit tests
         run: ./gradlew :core:test
 
+      - name: Run NiRa provider configuration tests
+        run: ./gradlew :nira-app:testDebugUnitTest
+
       - name: Build independent NiRa debug APK
         run: ./gradlew :nira-app:assembleDebug
 
