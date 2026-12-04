@@ -44,6 +44,6 @@ public final class OpenAiCompatibleConfig {
 
     private static boolean isLoopback(String host) {
         String h = host.toLowerCase(java.util.Locale.ROOT);
-        return h.equals("localhost") || h.equals("127.0.0.1") || h.equals("::1");
+        return h.equals("localhost") || h.equals("127.0.0.1");
     }
 }
