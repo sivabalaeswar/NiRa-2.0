@@ -47,9 +47,9 @@ public final class ProviderSettingsActivity extends Activity {
         noteParams.topMargin = dp(8);
         content.addView(note, noteParams);
 
-        endpoint = field("Chat completions endpoint URL");
-        model = field("Model name");
-        apiKey = field("API key (leave blank to keep saved key)");
+        endpoint = field(content, "Chat completions endpoint URL");
+        model = field(content, "Model name");
+        apiKey = field(content, "API key (leave blank to keep saved key)");
         apiKey.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
         android.content.SharedPreferences prefs = getSharedPreferences(SETTINGS, MODE_PRIVATE);
@@ -75,14 +75,14 @@ public final class ProviderSettingsActivity extends Activity {
         setContentView(scroll);
     }
 
-    private EditText field(String hint) {
+    private EditText field(LinearLayout content, String hint) {
         TextView label = new TextView(this);
         label.setText(hint);
         label.setTextColor(Color.rgb(45, 53, 70));
         label.setTextSize(14);
         LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(-1, -2);
         labelParams.topMargin = dp(18);
-        ((LinearLayout) ((ScrollView) getWindow().getDecorView().findViewById(android.R.id.content)).getChildAt(0)).addView(label, labelParams);
+        content.addView(label, labelParams);
 
         EditText input = new EditText(this);
         input.setSingleLine(true);
