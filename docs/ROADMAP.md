@@ -38,7 +38,9 @@ See [MODULE_CONTRACTS.md](MODULE_CONTRACTS.md), [TERMUX_SERVICE_CONTRACT.md](TER
 - [x] Add Android Keystore-backed provider credential storage and NiRa provider setup UI (device verification pending)
 - [x] Wire composer to conversation engine on a background executor (runtime/device test pending)
 - [x] Integrate initial NiRa identity prompt assembly (personalization refinement pending)
-- [ ] Integrate memory behind a tested interface
+- [x] Add on-device SQLite chat history persistence and restore (initial implementation)
+- [x] Add explicit user-requested memory saving, local memory context injection and user-reviewed deletion UI (initial implementation)
+- [ ] Add migration, retention, export/restore and deeper memory retrieval tests
 - [ ] Integrate voice into the independent NiRa UI
 - [ ] Integrate tools with explicit approval and audit trail
 - [ ] Test on Motorola Edge 60 Pro
