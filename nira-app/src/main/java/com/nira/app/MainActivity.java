@@ -13,6 +13,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,13 +35,16 @@ import com.nira.app.provider.OpenAiCompatibleConfig;
 import com.nira.app.provider.OpenAiCompatibleProvider;
 import com.nira.app.security.ProviderSecretStore;
 import com.nira.app.memory.LocalMemoryStore;
+import com.nira.app.character.CharacterAnimator;
+import com.nira.app.character.CharacterSpec;
+import com.nira.app.character.CharacterView;
 
 /** Independent NiRa chat UI connected to NiRa's provider-neutral conversation engine. */
 public final class MainActivity extends Activity {
-    private static final int INK = Color.rgb(28, 34, 48);
-    private static final int MUTED = Color.rgb(112, 121, 139);
-    private static final int ACCENT = Color.rgb(75, 103, 210);
-    private static final int SURFACE = Color.rgb(245, 247, 252);
+    private static final int INK = Color.rgb(245, 241, 255);
+    private static final int MUTED = Color.rgb(183, 171, 207);
+    private static final int ACCENT = Color.rgb(164, 76, 242);
+    private static final int SURFACE = Color.rgb(38, 27, 54);
     private static final String SETTINGS = "nira_provider_settings";
     private static final String SYSTEM_PROMPT =
             "You are NiRa, a private personal AI assistant controlled by the user. " +
@@ -58,6 +62,8 @@ public final class MainActivity extends Activity {
     private ScrollView messageScroll;
     private EditText composer;
     private Button sendButton;
+    private CharacterView characterView;
+    private PopupWindow sidebar;
     private CancellationSignal activeCancellation;
     private boolean requestRunning;
     private boolean activityDestroyed;
@@ -65,10 +71,9 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.WHITE);
-        getWindow().setNavigationBarColor(Color.WHITE);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        getWindow().setStatusBarColor(Color.rgb(14, 10, 23));
+        getWindow().setNavigationBarColor(Color.rgb(14, 10, 23));
+        getWindow().getDecorView().setSystemUiVisibility(0);
         memoryStore = new LocalMemoryStore(this);
         setContentView(buildScreen());
         restoreHistory();
@@ -85,80 +90,106 @@ public final class MainActivity extends Activity {
     private View buildScreen() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(Color.rgb(14, 10, 23));
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(22), dp(18), dp(22), dp(16));
+        header.setPadding(dp(14), dp(10), dp(14), dp(10));
 
-        TextView mark = new TextView(this);
-        mark.setText("N");
-        mark.setTextColor(Color.WHITE);
-        mark.setTextSize(18);
-        mark.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        mark.setGravity(Gravity.CENTER);
-        GradientDrawable markBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{ACCENT, Color.rgb(111, 83, 190)});
-        markBg.setCornerRadius(dp(15));
-        mark.setBackground(markBg);
-        header.addView(mark, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        TextView menu = text("☰", 24, INK, true);
+        menu.setGravity(Gravity.CENTER);
+        header.addView(menu, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        menu.setOnClickListener(v -> showSidebar(menu));
 
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
-        titles.setPadding(dp(12), 0, 0, 0);
-        TextView name = text(NiRaIdentity.defaultProfile().getDisplayName(), 20, INK, true);
-        TextView status = text("PRIVATE AI ASSISTANT", 10, MUTED, true);
-        status.setLetterSpacing(0.12f);
-        titles.addView(name);
-        titles.addView(status);
+        titles.setPadding(dp(8), 0, 0, 0);
+        titles.addView(text("NiRa ♡", 22, Color.rgb(232, 193, 255), true));
+        titles.addView(text("YOUR PERSONAL AI COMPANION", 9, MUTED, true));
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
 
-        Button memory = new Button(this);
-        memory.setText("Memory");
-        memory.setAllCaps(false);
-        memory.setTextSize(11);
-        header.addView(memory, new LinearLayout.LayoutParams(-2, dp(44)));
-        memory.setOnClickListener(v -> startActivity(new Intent(this, MemoryActivity.class)));
-
-        Button settings = new Button(this);
-        settings.setText("Settings");
-        settings.setAllCaps(false);
-        settings.setTextSize(11);
-        header.addView(settings, new LinearLayout.LayoutParams(-2, dp(44)));
+        TextView settings = text("⚙", 22, INK, true);
+        settings.setGravity(Gravity.CENTER);
+        header.addView(settings, new LinearLayout.LayoutParams(dp(44), dp(44)));
         settings.setOnClickListener(v -> startActivity(new Intent(this, ProviderSettingsActivity.class)));
         root.addView(header);
 
         View line = new View(this);
-        line.setBackgroundColor(Color.rgb(235, 238, 244));
+        line.setBackgroundColor(Color.rgb(58, 39, 76));
         root.addView(line, new LinearLayout.LayoutParams(-1, dp(1)));
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setGravity(Gravity.CENTER_VERTICAL);
+        hero.setPadding(dp(10), dp(8), dp(12), dp(8));
+        GradientDrawable heroBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(45, 23, 66), Color.rgb(25, 17, 40)});
+        heroBg.setCornerRadius(dp(22));
+        hero.setBackground(heroBg);
+        LinearLayout.LayoutParams heroParams = new LinearLayout.LayoutParams(-1, dp(226));
+        heroParams.setMargins(dp(12), dp(12), dp(12), dp(8));
+
+        characterView = new CharacterView(this);
+        characterView.setOutfit(CharacterSpec.Outfit.CASUAL);
+        hero.addView(characterView, new LinearLayout.LayoutParams(dp(130), dp(218)));
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setPadding(dp(8), 0, 0, 0);
+        info.addView(text("Vanakkam! ♡", 21, Color.WHITE, true));
+        TextView intro = text("I'm NiRa.\nYour space, your assistant, your rules.", 13, MUTED, false);
+        intro.setLineSpacing(dp(4), 1f);
+        LinearLayout.LayoutParams introParams = new LinearLayout.LayoutParams(-1, -2);
+        introParams.topMargin = dp(8);
+        info.addView(intro, introParams);
+        TextView ready = text("●  READY TO TALK", 10, Color.rgb(205, 143, 255), true);
+        LinearLayout.LayoutParams readyParams = new LinearLayout.LayoutParams(-1, -2);
+        readyParams.topMargin = dp(12);
+        info.addView(ready, readyParams);
+        hero.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+        root.addView(hero, heroParams);
+
+        LinearLayout modes = new LinearLayout(this);
+        modes.setGravity(Gravity.CENTER);
+        modes.setPadding(dp(10), dp(2), dp(10), dp(8));
+        String[] modeNames = {"Traditional", "Casual", "Modern", "Intimacy"};
+        for (int i = 0; i < modeNames.length; i++) {
+            final int index = i;
+            TextView chip = text(modeNames[i], 10, Color.rgb(230, 212, 248), true);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(5), dp(9), dp(5), dp(9));
+            GradientDrawable chipBg = new GradientDrawable();
+            chipBg.setColor(Color.rgb(37, 25, 52));
+            chipBg.setCornerRadius(dp(16));
+            chipBg.setStroke(dp(1), Color.rgb(104, 62, 135));
+            chip.setBackground(chipBg);
+            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, dp(36), 1);
+            cp.setMargins(dp(2), 0, dp(2), 0);
+            modes.addView(chip, cp);
+            chip.setOnClickListener(v -> {
+                characterView.setOutfit(CharacterSpec.Outfit.fromIndex(index));
+                Toast.makeText(this, modeNames[index] + " look selected", Toast.LENGTH_SHORT).show();
+            });
+        }
+        root.addView(modes);
 
         messageScroll = new ScrollView(this);
         messages = new LinearLayout(this);
         messages.setOrientation(LinearLayout.VERTICAL);
-        messages.setPadding(dp(20), dp(24), dp(20), dp(20));
-
-        messages.addView(text("Vanakkam!", 28, INK, true));
-        TextView intro = text("I'm NiRa. Your space, your assistant, your rules.", 15, MUTED, false);
-        LinearLayout.LayoutParams introParams = new LinearLayout.LayoutParams(-1, -2);
-        introParams.topMargin = dp(8);
-        messages.addView(intro, introParams);
-
-        TextView note = text("Set up your AI provider in Settings, then send a message to start chatting.", 14, INK, false);
-        note.setPadding(dp(16), dp(14), dp(16), dp(14));
+        messages.setPadding(dp(18), dp(8), dp(18), dp(18));
+        TextView note = text("I'm NiRa. Set up your AI provider in Settings, then send a message to start chatting.", 13, INK, false);
+        note.setPadding(dp(15), dp(13), dp(15), dp(13));
         GradientDrawable noteBg = new GradientDrawable();
         noteBg.setColor(SURFACE);
-        noteBg.setCornerRadius(dp(16));
+        noteBg.setCornerRadius(dp(17));
         note.setBackground(noteBg);
-        LinearLayout.LayoutParams noteParams = new LinearLayout.LayoutParams(-1, -2);
-        noteParams.topMargin = dp(24);
-        messages.addView(note, noteParams);
+        messages.addView(note);
         messageScroll.addView(messages, new ScrollView.LayoutParams(-1, -2));
         root.addView(messageScroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout inputArea = new LinearLayout(this);
         inputArea.setGravity(Gravity.CENTER_VERTICAL);
-        inputArea.setPadding(dp(14), dp(12), dp(14), dp(14));
-        inputArea.setBackgroundColor(Color.WHITE);
+        inputArea.setPadding(dp(12), dp(9), dp(12), dp(12));
+        inputArea.setBackgroundColor(Color.rgb(18, 12, 29));
 
         composer = new EditText(this);
         composer.setSingleLine(true);
@@ -166,25 +197,57 @@ public final class MainActivity extends Activity {
         composer.setTextColor(INK);
         composer.setHintTextColor(MUTED);
         composer.setHint("Message NiRa...");
-        composer.setPadding(dp(16), dp(12), dp(16), dp(12));
+        composer.setPadding(dp(16), dp(11), dp(16), dp(11));
         GradientDrawable inputBg = new GradientDrawable();
-        inputBg.setColor(SURFACE);
+        inputBg.setColor(Color.rgb(38, 27, 54));
         inputBg.setCornerRadius(dp(24));
+        inputBg.setStroke(dp(1), Color.rgb(91, 59, 117));
         composer.setBackground(inputBg);
         inputArea.addView(composer, new LinearLayout.LayoutParams(0, dp(50), 1));
 
         sendButton = new Button(this);
-        sendButton.setText("Send");
+        sendButton.setText("➤");
         sendButton.setTextColor(Color.WHITE);
         sendButton.setAllCaps(false);
-        sendButton.setTextSize(14);
+        sendButton.setTextSize(18);
         sendButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));
-        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(dp(76), dp(50));
+        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(dp(56), dp(50));
         sendParams.leftMargin = dp(8);
         inputArea.addView(sendButton, sendParams);
         sendButton.setOnClickListener(v -> sendOrCancel());
         root.addView(inputArea);
         return root;
+    }
+
+    private void showSidebar(View anchor) {
+        if (sidebar != null && sidebar.isShowing()) { sidebar.dismiss(); return; }
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(18), dp(18), dp(18), dp(18));
+        panel.setBackgroundColor(Color.rgb(31, 20, 45));
+        panel.addView(text("NiRa ♡", 22, Color.rgb(232, 193, 255), true));
+        panel.addView(text("YOUR PRIVATE COMPANION", 9, MUTED, true));
+        addMenuItem(panel, "Ask", () -> composer.requestFocus());
+        addMenuItem(panel, "Tools", () -> Toast.makeText(this, "Tools module is coming next.", Toast.LENGTH_SHORT).show());
+        addMenuItem(panel, "Memory", () -> startActivity(new Intent(this, MemoryActivity.class)));
+        addMenuItem(panel, "Modules", () -> Toast.makeText(this, "Modules will be added one by one.", Toast.LENGTH_SHORT).show());
+        addMenuItem(panel, "Settings", () -> startActivity(new Intent(this, ProviderSettingsActivity.class)));
+        sidebar = new PopupWindow(panel, dp(260), -1, true);
+        sidebar.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        sidebar.setOutsideTouchable(true);
+        sidebar.setElevation(dp(16));
+        sidebar.showAtLocation(getWindow().getDecorView(), Gravity.LEFT | Gravity.TOP, 0, dp(24));
+    }
+
+    private void addMenuItem(LinearLayout panel, String label, Runnable action) {
+        TextView item = text("›   " + label, 16, INK, true);
+        item.setGravity(Gravity.CENTER_VERTICAL);
+        item.setPadding(dp(8), dp(12), dp(8), dp(12));
+        panel.addView(item, new LinearLayout.LayoutParams(-1, dp(48)));
+        item.setOnClickListener(v -> {
+            if (sidebar != null) sidebar.dismiss();
+            action.run();
+        });
     }
 
     private void sendOrCancel() {
@@ -236,6 +299,7 @@ public final class MainActivity extends Activity {
         CancellationSignal cancellation = new CancellationSignal();
         activeCancellation = cancellation;
         requestRunning = true;
+        if (characterView != null) characterView.setActivity(CharacterAnimator.Activity.THINKING);
         sendButton.setText("Stop");
         composer.setEnabled(false);
 
@@ -246,6 +310,7 @@ public final class MainActivity extends Activity {
                         message, provider, delta -> runOnUiThread(() -> {
                             if (!activityDestroyed && !cancellation.isCancelled()) {
                                 responseView.setText(delta);
+                                if (characterView != null) characterView.setActivity(CharacterAnimator.Activity.SPEAKING);
                                 scrollToBottom();
                             }
                         }), cancellation);
@@ -303,6 +368,7 @@ public final class MainActivity extends Activity {
         composer.setEnabled(true);
         sendButton.setEnabled(true);
         sendButton.setText("Send");
+        if (characterView != null) characterView.setActivity(CharacterAnimator.Activity.IDLE);
     }
 
     private TextView addBubble(String value, boolean user) {
