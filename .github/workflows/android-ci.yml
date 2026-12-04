@@ -30,6 +30,8 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "$ANDROID_PLATFORM" "$ANDROID_BUILD_TOOLS" "$ANDROID_NDK" "$ANDROID_CMAKE"
       - uses: gradle/actions/setup-gradle@v4
+      - name: Apply NiRa branding to the upstream app
+        run: python3 tools/brand_nira.py
       - name: Fetch sherpa-onnx AAR required by upstream app
         working-directory: app/your-friend
         run: bash tools/stt/fetch_sherpa.sh
