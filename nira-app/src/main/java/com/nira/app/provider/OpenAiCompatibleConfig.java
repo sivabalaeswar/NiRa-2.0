@@ -33,8 +33,8 @@ public final class OpenAiCompatibleConfig {
                     || ("http".equalsIgnoreCase(scheme) && isLoopback(host)))) {
                 return "Use HTTPS; HTTP is allowed only for localhost providers";
             }
-            if (uri.getUserInfo() != null || uri.getFragment() != null) {
-                return "Endpoint must not contain embedded credentials or a fragment";
+            if (uri.getUserInfo() != null || uri.getFragment() != null || uri.getQuery() != null) {
+                return "Endpoint must not contain embedded credentials, query parameters or a fragment";
             }
         } catch (IllegalArgumentException e) {
             return "Provider endpoint is not a valid URL";
