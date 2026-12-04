@@ -231,7 +231,7 @@ public final class MainActivity extends Activity {
         }
         trimHistory();
         final String activeSystemPrompt = SYSTEM_PROMPT + memoryStore.buildMemoryContext()
-                + (memorySaved ? "\\nThe latest user message explicitly requested saving a fact. Confirm that it is saved locally." : "");
+                + (memorySaved ? "\nThe latest user message explicitly requested saving a fact. Confirm that it is saved locally." : "");
 
         CancellationSignal cancellation = new CancellationSignal();
         activeCancellation = cancellation;
