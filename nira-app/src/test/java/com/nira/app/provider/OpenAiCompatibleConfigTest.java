@@ -4,6 +4,16 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class OpenAiCompatibleConfigTest {
+    @Test public void stripsGeminiModelsPrefixAtWireBoundary() {
+        assertEquals("gemini-3.5-flash",
+                OpenAiCompatibleProvider.normalizeModelId("models/gemini-3.5-flash"));
+    }
+
+    @Test public void leavesPlainModelIdUnchanged() {
+        assertEquals("gemini-3.5-flash",
+                OpenAiCompatibleProvider.normalizeModelId("gemini-3.5-flash"));
+    }
+
     @Test public void acceptsHttpsProviderEndpoint() {
         OpenAiCompatibleConfig config = new OpenAiCompatibleConfig(
                 "https://api.example.com/v1/chat/completions", "model-x", "secret", 120000);
