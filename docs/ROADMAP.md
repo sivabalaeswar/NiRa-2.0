@@ -33,11 +33,11 @@ See [MODULE_CONTRACTS.md](MODULE_CONTRACTS.md), [TERMUX_SERVICE_CONTRACT.md](TER
 ## Phase 3 — Incremental integration
 - [x] Verify upstream Your Friend Gradle build, unit tests and lint for inspected commit (CI run 43821404869 succeeded)
 - [x] Create a dedicated NiRa Android application module and initial native UI shell on `nira/independent-app-foundation` (build verification pending)
-- [x] Add initial OpenAI-compatible provider adapter with HTTPS/loopback restrictions (not yet wired to UI; runtime/device test pending)
+- [x] Add initial OpenAI-compatible provider adapter with HTTPS/loopback restrictions (runtime/device test pending)
 - [x] Add provider endpoint validation tests and CI test step
 - [x] Add Android Keystore-backed provider credential storage and NiRa provider setup UI (device verification pending)
-- [ ] Wire composer to conversation engine on a background executor
-- [ ] Integrate NiRa identity and prompt assembly
+- [x] Wire composer to conversation engine on a background executor (runtime/device test pending)
+- [x] Integrate initial NiRa identity prompt assembly (personalization refinement pending)
 - [ ] Integrate memory behind a tested interface
 - [ ] Integrate voice into the independent NiRa UI
 - [ ] Integrate tools with explicit approval and audit trail
