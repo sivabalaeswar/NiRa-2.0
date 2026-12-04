@@ -69,8 +69,13 @@ public final class FilamentAvatarView extends FrameLayout implements Choreograph
                 int count;
                 while ((count = input.read(chunk)) != -1) output.write(chunk, 0, count);
                 viewer.loadModelGlb(ByteBuffer.wrap(output.toByteArray()));
-                surfaceView.setVisibility(View.VISIBLE);
-                fallback.setVisibility(View.INVISIBLE);
+                if (viewer.getAsset() != null) {
+                    surfaceView.setVisibility(View.VISIBLE);
+                    fallback.setVisibility(View.INVISIBLE);
+                } else {
+                    surfaceView.setVisibility(View.GONE);
+                    fallback.setVisibility(View.VISIBLE);
+                }
             }
         } catch (Throwable error) {
             if (surfaceView != null) surfaceView.setVisibility(View.GONE);
