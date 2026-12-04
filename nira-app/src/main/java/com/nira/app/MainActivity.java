@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowInsets;
+import android.os.Build;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -188,7 +190,8 @@ public final class MainActivity extends Activity {
 
         LinearLayout inputArea = new LinearLayout(this);
         inputArea.setGravity(Gravity.CENTER_VERTICAL);
-        inputArea.setPadding(dp(12), dp(9), dp(12), dp(12));
+        inputArea.setPadding(dp(12), dp(10), dp(12), dp(10));
+        inputArea.setMinimumHeight(dp(76));
         inputArea.setBackgroundColor(Color.rgb(18, 12, 29));
 
         composer = new EditText(this);
@@ -203,7 +206,9 @@ public final class MainActivity extends Activity {
         inputBg.setCornerRadius(dp(24));
         inputBg.setStroke(dp(1), Color.rgb(91, 59, 117));
         composer.setBackground(inputBg);
-        inputArea.addView(composer, new LinearLayout.LayoutParams(0, dp(50), 1));
+        composer.setMinHeight(dp(54));
+        composer.setGravity(Gravity.CENTER_VERTICAL);
+        inputArea.addView(composer, new LinearLayout.LayoutParams(0, dp(56), 1));
 
         sendButton = new Button(this);
         sendButton.setText("➤");
@@ -211,11 +216,32 @@ public final class MainActivity extends Activity {
         sendButton.setAllCaps(false);
         sendButton.setTextSize(18);
         sendButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ACCENT));
-        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(dp(56), dp(50));
+        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(dp(60), dp(56));
         sendParams.leftMargin = dp(8);
         inputArea.addView(sendButton, sendParams);
         sendButton.setOnClickListener(v -> sendOrCancel());
         root.addView(inputArea);
+
+        // Android 15 enforces edge-to-edge for target SDK 35. Keep the header
+        // below the status bar and the composer above the navigation bar.
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            int topInset;
+            int bottomInset;
+            boolean imeVisible = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                topInset = insets.getInsets(WindowInsets.Type.statusBars()).top;
+                imeVisible = insets.isVisible(WindowInsets.Type.ime());
+                bottomInset = imeVisible ? 0 : insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+            } else {
+                topInset = insets.getSystemWindowInsetTop();
+                bottomInset = insets.getSystemWindowInsetBottom();
+            }
+            view.setPadding(0, topInset, 0, 0);
+            inputArea.setPadding(dp(12), dp(10), dp(12), dp(10) + (imeVisible ? 0 : bottomInset));
+            return insets;
+        });
+        root.setFocusableInTouchMode(true);
+        root.requestFocus();
         return root;
     }
 
