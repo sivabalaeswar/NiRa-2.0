@@ -33,6 +33,7 @@ import ai.nira.core.identity.NiRaIdentity;
 import com.nira.app.provider.OpenAiCompatibleConfig;
 import com.nira.app.provider.OpenAiCompatibleProvider;
 import com.nira.app.security.ProviderSecretStore;
+import com.nira.app.memory.LocalMemoryStore;
 
 /** Independent NiRa chat UI connected to NiRa's provider-neutral conversation engine. */
 public final class MainActivity extends Activity {
@@ -50,6 +51,7 @@ public final class MainActivity extends Activity {
             "Do not claim access to device data, files, sensors, or services unless a connected tool provides it.";
 
     private final List<ChatTurn> history = new ArrayList<>();
+    private LocalMemoryStore memoryStore;
     private final ConversationEngine engine = new ConversationEngine();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout messages;
@@ -67,7 +69,9 @@ public final class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                 | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        memoryStore = new LocalMemoryStore(this);
         setContentView(buildScreen());
+        restoreHistory();
     }
 
     @Override protected void onDestroy() {
@@ -109,10 +113,17 @@ public final class MainActivity extends Activity {
         titles.addView(status);
         header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
 
+        Button memory = new Button(this);
+        memory.setText("Memory");
+        memory.setAllCaps(false);
+        memory.setTextSize(11);
+        header.addView(memory, new LinearLayout.LayoutParams(-2, dp(44)));
+        memory.setOnClickListener(v -> startActivity(new Intent(this, MemoryActivity.class)));
+
         Button settings = new Button(this);
         settings.setText("Settings");
         settings.setAllCaps(false);
-        settings.setTextSize(12);
+        settings.setTextSize(11);
         header.addView(settings, new LinearLayout.LayoutParams(-2, dp(44)));
         settings.setOnClickListener(v -> startActivity(new Intent(this, ProviderSettingsActivity.class)));
         root.addView(header);
@@ -213,7 +224,14 @@ public final class MainActivity extends Activity {
         addBubble(message, true);
         TextView responseView = addBubble("NiRa is thinking…", false);
         history.add(new ChatTurn(ChatTurn.Role.USER, message));
+        memoryStore.saveTurn(ChatTurn.Role.USER, message);
+        boolean memorySaved = memoryStore.saveExplicitMemory(message);
+        if (memorySaved) {
+            Toast.makeText(this, "Saved to NiRa memory on this device", Toast.LENGTH_SHORT).show();
+        }
         trimHistory();
+        final String activeSystemPrompt = SYSTEM_PROMPT + memoryStore.buildMemoryContext()
+                + (memorySaved ? "\\nThe latest user message explicitly requested saving a fact. Confirm that it is saved locally." : "");
 
         CancellationSignal cancellation = new CancellationSignal();
         activeCancellation = cancellation;
@@ -224,7 +242,7 @@ public final class MainActivity extends Activity {
         worker.execute(() -> {
             try {
                 OpenAiCompatibleProvider provider = new OpenAiCompatibleProvider(config);
-                ChatResult result = engine.respond(SYSTEM_PROMPT, historySnapshotWithoutCurrentUser(),
+                ChatResult result = engine.respond(activeSystemPrompt, historySnapshotWithoutCurrentUser(),
                         message, provider, delta -> runOnUiThread(() -> {
                             if (!activityDestroyed && !cancellation.isCancelled()) {
                                 responseView.setText(delta);
@@ -235,6 +253,7 @@ public final class MainActivity extends Activity {
                     if (activityDestroyed) return;
                     responseView.setText(result.getContent());
                     history.add(new ChatTurn(ChatTurn.Role.ASSISTANT, result.getContent()));
+                    memoryStore.saveTurn(ChatTurn.Role.ASSISTANT, result.getContent());
                     trimHistory();
                     finishRequest(cancellation);
                     scrollToBottom();
@@ -259,6 +278,14 @@ public final class MainActivity extends Activity {
                 });
             }
         });
+    }
+
+    private void restoreHistory() {
+        history.clear();
+        history.addAll(memoryStore.loadRecentTurns(20));
+        for (ChatTurn turn : history) {
+            addBubble(turn.getContent(), turn.getRole() == ChatTurn.Role.USER);
+        }
     }
 
     private synchronized List<ChatTurn> historySnapshotWithoutCurrentUser() {
