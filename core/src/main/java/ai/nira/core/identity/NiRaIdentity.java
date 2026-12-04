@@ -1,5 +1,6 @@
 package ai.nira.core.identity;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -20,7 +21,7 @@ public final class NiRaIdentity {
         }
         this.id = id;
         this.displayName = displayName;
-        this.languages = Collections.unmodifiableList(languages);
+        this.languages = Collections.unmodifiableList(new ArrayList<>(languages));
     }
 
     public static NiRaIdentity defaultProfile() {
