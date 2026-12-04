@@ -19,6 +19,14 @@ public class NiRaIdentityTest {
         new NiRaIdentity(" ", "NiRa", java.util.Collections.singletonList("en"));
     }
 
+    @Test public void constructorDefensivelyCopiesLanguages() {
+        java.util.List<String> source = new java.util.ArrayList<>();
+        source.add("ta");
+        NiRaIdentity identity = new NiRaIdentity("nira", "NiRa", source);
+        source.add("fr");
+        assertEquals(1, identity.getLanguages().size());
+    }
+
     @Test(expected = UnsupportedOperationException.class)
     public void languagesCannotBeMutatedThroughGetter() {
         NiRaIdentity.defaultProfile().getLanguages().add("fr");
