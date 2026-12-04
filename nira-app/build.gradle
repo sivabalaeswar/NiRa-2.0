@@ -23,8 +23,14 @@ android {
 
 dependencies {
     implementation project(':core')
-    testImplementation 'junit:junit:4.13.2'
 
+    // Filament 1.56.0 is pinned for the first Android GLB runtime proof of concept.
+    // Keep engine, glTF loader and utilities on exactly the same release.
+    implementation 'com.google.android.filament:filament-android:1.56.0'
+    implementation 'com.google.android.filament:gltfio-android:1.56.0'
+    implementation 'com.google.android.filament:filament-utils-android:1.56.0'
+
+    testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test:rules:1.6.1'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
