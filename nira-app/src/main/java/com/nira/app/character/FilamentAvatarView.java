@@ -58,7 +58,7 @@ public final class FilamentAvatarView extends FrameLayout implements Choreograph
             Manipulator camera = new Manipulator.Builder()
                     .targetPosition(0f, 0f, 0f)
                     .viewport(1, 1)
-                    .orbitHomePosition(0f, 0f, 3f)
+                    .orbitHomePosition(0f, 0f, 7f)
                     .build(Manipulator.Mode.ORBIT);
             viewer = new ModelViewer(surfaceView, Engine.create(),
                     new UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK), camera);
