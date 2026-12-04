@@ -92,9 +92,9 @@ public final class LocalMemoryStore extends SQLiteOpenHelper {
         List<String> memories = loadMemories();
         if (memories.isEmpty()) return "";
         StringBuilder context = new StringBuilder();
-        context.append("\\n\\nUser-approved saved memories (private local device storage):");
-        for (String memory : memories) context.append("\\n- ").append(memory);
-        context.append("\\nUse these as context when relevant. Do not claim a new fact was saved unless the app confirms it.");
+        context.append("\n\nUser-approved saved memories (private local device storage):");
+        for (String memory : memories) context.append("\n- ").append(memory);
+        context.append("\nUse these as context when relevant. Do not claim a new fact was saved unless the app confirms it.");
         return context.toString();
     }
 }
