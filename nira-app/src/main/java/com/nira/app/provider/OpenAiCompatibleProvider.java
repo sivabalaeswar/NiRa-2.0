@@ -51,7 +51,7 @@ public final class OpenAiCompatibleProvider implements ChatProvider {
         cancellation.addCancelListener(disconnect);
         try {
             JSONObject body = new JSONObject();
-            body.put("model", config.getModel());
+            body.put("model", normalizeModelId(config.getModel()));
             body.put("stream", false);
             JSONArray messages = new JSONArray();
             for (ChatTurn turn : request.getTurns()) {
@@ -85,7 +85,8 @@ public final class OpenAiCompatibleProvider implements ChatProvider {
 
             int status = connection.getResponseCode();
             if (status < 200 || status >= 300) {
-                throw new ProviderException(safeHttpMessage(status));
+                String providerDetail = readProviderError(connection);
+                throw new ProviderException(safeHttpMessage(status, providerDetail));
             }
             String response = readAll(connection.getInputStream());
             cancellation.throwIfCancelled();
@@ -122,11 +123,39 @@ public final class OpenAiCompatibleProvider implements ChatProvider {
         }
     }
 
-    private static String safeHttpMessage(int status) {
-        if (status == 401 || status == 403) return "Provider rejected the API key (HTTP " + status + ")";
-        if (status == 429) return "Provider rate limit reached (HTTP 429)";
-        if (status >= 500) return "Provider server error (HTTP " + status + ")";
-        return "Provider rejected the request (HTTP " + status + ")";
+    static String normalizeModelId(String model) {
+        if (model == null) return "";
+        String normalized = model.trim();
+        while (normalized.startsWith("models/")) {
+            normalized = normalized.substring("models/".length());
+        }
+        return normalized;
+    }
+
+    private static String safeHttpMessage(int status, String detail) {
+        String prefix;
+        if (status == 401 || status == 403) prefix = "Provider rejected the API key (HTTP " + status + ")";
+        else if (status == 429) prefix = "Provider rate limit reached (HTTP 429)";
+        else if (status >= 500) prefix = "Provider server error (HTTP " + status + ")";
+        else prefix = "Provider rejected the request (HTTP " + status + ")";
+        return detail == null || detail.isEmpty() ? prefix : prefix + ": " + detail;
+    }
+
+    private static String readProviderError(HttpURLConnection connection) {
+        InputStream errorStream = connection.getErrorStream();
+        if (errorStream == null) return "";
+        try {
+            String raw = readAll(errorStream);
+            JSONObject json = new JSONObject(raw);
+            JSONObject error = json.optJSONObject("error");
+            String message = error == null ? json.optString("message", "") : error.optString("message", "");
+            if (message.isEmpty() && error != null) message = error.optString("status", "");
+            if (message.isEmpty()) return "";
+            message = message.replaceAll("[\\r\\n\\t]+", " ").trim();
+            return message.length() > 240 ? message.substring(0, 240) : message;
+        } catch (Exception ignored) {
+            return "";
+        }
     }
 
     private static String readAll(InputStream input) throws IOException {
