@@ -28,6 +28,12 @@ public class OpenAiCompatibleConfigTest {
         assertNotNull(config.validate());
     }
 
+    @Test public void rejectsQueryParametersInEndpoint() {
+        OpenAiCompatibleConfig config = new OpenAiCompatibleConfig(
+                "https://api.example.com/v1/chat/completions?key=secret", "model-x", "", 30000);
+        assertNotNull(config.validate());
+    }
+
     @Test public void rejectsInvalidTimeout() {
         OpenAiCompatibleConfig config = new OpenAiCompatibleConfig(
                 "https://api.example.com/v1/chat/completions", "model-x", "", 500);
