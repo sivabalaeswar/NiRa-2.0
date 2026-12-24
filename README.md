@@ -1,6 +1,6 @@
 # NiRa 2.0
 
-A clean, modular continuation of Aadhini / NiRa.
+An independent Android AI assistant owned by the NiRa project.
 
 ## Project principle
 
@@ -27,10 +27,10 @@ The previous projects are indexed in the separate [Backup repository](https://gi
 3. Push-to-talk is the baseline. Wake-word activation is optional and explicit.
 4. Tool actions require clear user permission; no silent privileged actions.
 5. Memory is inspectable and user-controlled. Deletion follows the ask-first policy.
-6. Preserve the existing Your Friend UI/avatar/animations when integrating that app; do not replace them without a deliberate decision.
+6. NiRa owns its UI, UX, branding, navigation and identity. Your Friend is an engineering reference and selective code foundation, not NiRa's product interface.
 7. Do not change existing Termux services, ports, databases or working apps during the initial migration.
 8. Never commit API keys, tokens, passwords, personal records or private conversation archives.
 
 ## Status
 
-Phase 0 — repository foundation and legacy inventory. No legacy source has been copied into this repository yet.
+Current direction: build an independent NiRa application. Your Friend remains pinned as an upstream engineering reference while its code is audited for selective, license-compliant reuse. See [Decision 0001](docs/DECISIONS/0001-independent-nira-application.md).
